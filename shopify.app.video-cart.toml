@@ -9,20 +9,20 @@ embedded = true
 api_version = "2026-04"
 
   [[webhooks.subscriptions]]
-  topics = [ "app/uninstalled" ]
-  uri = "/webhooks/app/uninstalled"
-
-  [[webhooks.subscriptions]]
-  topics = [ "orders/create" ]
-  uri = "/webhooks/orders/create"
-
-  [[webhooks.subscriptions]]
-  topics = [ "app/scopes_update" ]
-  uri = "/webhooks/app/scopes_update"
-
-  [[webhooks.subscriptions]]
   uri = "/webhooks/app/shopify-webhooks"
   compliance_topics = [ "customers/data_request", "customers/redact", "shop/redact" ]
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/app/uninstalled"
+  topics = [ "app/uninstalled" ]
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/orders/create"
+  topics = [ "orders/create" ]
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/app/scopes_update"
+  topics = [ "app/scopes_update" ]
 
 [access_scopes]
 # Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
@@ -35,3 +35,10 @@ redirect_urls = [ "https://video-cart-gules.vercel.app/api/auth" ]
 url = "https://video-cart-gules.vercel.app/proxy"
 subpath = "video-widget"
 prefix = "apps"
+
+[network_access]
+allowed_sources = [
+  "https://*.mux.com",
+  "https://*.litix.io",
+  "https://video-cart-gules.vercel.app"
+]

@@ -33,3 +33,12 @@ redirect_urls = [
 url = "https://dsc-frederick-nightlife-smell.trycloudflare.com/proxy"
 subpath = "video-widget"
 prefix = "apps"
+
+# Origins storefront code contacts (theme extension + web pixel).
+# Tunnel hosts (*.trycloudflare.com) are shared domains and can't be declared.
+# https://shopify.dev/docs/apps/build/security/storefront/declare-network-access
+[network_access]
+allowed_sources = [
+  "https://*.mux.com",
+  "https://*.litix.io"
+]
