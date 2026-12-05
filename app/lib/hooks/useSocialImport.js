@@ -66,15 +66,26 @@ export function useSocialImport(source) {
       setError(null);
       try {
         const results = [];
+        const failures = [];
+        // One bad link must not throw away the previews of the good ones.
         for (const url of urls.slice(0, 12)) {
-          const d = await resolveUrl(source, url);
-          console.log('d results ----->', d);
-          results.push({
-            id: d.postUrl,
-            postUrl: d.postUrl,
-            thumbnail: d.thumbnail,
-            title: d.title || d.postUrl,
-          });
+          try {
+            const d = await resolveUrl(source, url);
+            results.push({
+              id: d.postUrl,
+              postUrl: d.postUrl,
+              thumbnail: d.thumbnail,
+              title: d.title || d.postUrl,
+            });
+          } catch (e) {
+            const short = url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+            failures.push(`${short}: ${e.message || 'Failed to fetch preview'}`);
+          }
+        }
+        if (failures.length) {
+          setError(
+            `${failures.length} link${failures.length === 1 ? '' : 's'} couldn't be imported. ${failures.join(' ')}`,
+          );
         }
         return results;
       } catch (e) {

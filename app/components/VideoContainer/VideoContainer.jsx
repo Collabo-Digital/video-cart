@@ -241,6 +241,31 @@ export default function VideoDisplay({
     );
   }
 
+  // Mux rejected the source (e.g. the resolver handed it a non-video link). The
+  // playback id exists but will never play, so don't render a player that
+  // retries forever. Say what happened and offer the way out.
+  if (videoStatus === "ERRORED") {
+    return (
+      <Box background="bg-fill-critical-secondary" padding="400" borderRadius="200">
+        <BlockStack gap="300">
+          <Text as="p" fontWeight="semibold" breakWord>
+            {videoTitle}
+          </Text>
+          <Text as="p" variant="bodySm" tone="critical">
+            {"We couldn't process this video. The source file couldn't be read, so it won't show on your store. Remove it and try a different link."}
+          </Text>
+          {onRemove && (
+            <InlineStack gap="200">
+              <Button onClick={onRemove} tone="critical" size="slim">
+                Remove
+              </Button>
+            </InlineStack>
+          )}
+        </BlockStack>
+      </Box>
+    );
+  }
+
   // Error state
   if (!playbackId) {
     return (

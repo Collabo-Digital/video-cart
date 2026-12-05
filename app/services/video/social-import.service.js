@@ -54,6 +54,40 @@ function assertSocialUrl(source, rawUrl) {
   return parsed.toString();
 }
 
+// A real hostname: dot-separated DNS labels ending in an alphabetic TLD. Rules
+// out IPs, localhost, and the resolver's broken fallbacks such as
+// "https://snapsave.app&dl=1" (whose host parses as "snapsave.app&dl=1").
+const HOSTNAME_RE = /^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i;
+
+/**
+ * Reject resolver output that cannot be a downloadable media file. The resolver
+ * reports success even when it only produced a placeholder link; Mux accepts it,
+ * fails about a minute later, and the merchant is left with a video that never plays.
+ * @param {string} rawUrl
+ * @param {string} platform - 'Instagram' | 'TikTok'
+ * @returns {string} Normalized URL
+ * @throws {Error} 422 RESOLVER_NO_VIDEO
+ */
+export function assertDownloadableUrl(rawUrl, platform) {
+  let parsed = null;
+  try { parsed = new URL(rawUrl); } catch { /* handled below */ }
+  const ok =
+    parsed &&
+    parsed.protocol === 'https:' &&
+    HOSTNAME_RE.test(parsed.hostname) &&
+    // A bare site root is never a media file.
+    (parsed.pathname !== '/' || parsed.search !== '');
+  if (!ok) {
+    const err = new Error(
+      `${platform} didn't return a downloadable video for this post. It may be a photo, a carousel, or private.`,
+    );
+    err.statusCode = 422;
+    err.code = 'RESOLVER_NO_VIDEO';
+    throw err;
+  }
+  return parsed.toString();
+}
+
 /**
  * Reject if the third-party resolver doesn't answer in time, so a hanging host
  * can't burn the whole serverless function timeout.
@@ -195,7 +229,7 @@ export async function resolveSocialUrl({ source, url }) {
     return {
       source,
       postUrl,
-      directUrl,
+      directUrl: assertDownloadableUrl(directUrl, 'Instagram'),
       thumbnail: first?.thumbnail || null,
       title: null,
     };
@@ -211,7 +245,7 @@ export async function resolveSocialUrl({ source, url }) {
     return {
       source,
       postUrl,
-      directUrl,
+      directUrl: assertDownloadableUrl(directUrl, 'TikTok'),
       thumbnail: data.thumbnail || null,
       title: data.title || null,
     };
